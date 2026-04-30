@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} - TuneFlow{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <img src="{{ profile_user.avatar or url_for('static', filename='img/default-avatar.png') }}" alt="{{ profile_user.username }}">
+        </div>
+        <div class="profile-info">
+            <h1>{{ profile_user.username }}</h1>
+            <div class="profile-stats">
+                <div class="stat">
+                    <span class="stat-value">{{ followers_count }}</span>
+                    <span class="stat-label">Followers</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">{{ following_count }}</span>
+                    <span class="stat-label">Following</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">{{ total_plays }}</span>
+                    <span class="stat-label">Total Plays</span>
+                </div>
+            </div>
+            {% if current_user and current_user.id != profile_user.id %}
+                <button id="followBtn" class="follow-btn {% if is_following %}following{% endif %}" data-user-id="{{ profile_user.id }}">
+                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- User's Uploaded Tracks -->
+    <div class="profile-section">
+        <h2>Uploads</h2>
+        {% if user_tracks %}
+        <div class="track-list">
+            {% for track in user_tracks %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-plays">{{ track.play_count }} plays</div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No uploaded tracks yet</div>
+        {% endif %}
+    </div>
+
+    <!-- Public Playlists -->
+    <div class="profile-section">
+        <h2>Public Playlists</h2>
+        {% if public_playlists %}
+        <div class="playlists-grid">
+            {% for playlist in public_playlists %}
+            <div class="playlist-card" data-playlist-id="{{ playlist.id }}">
+                <div class="playlist-cover">
+                    {% if playlist.tracks %}
+                    <img src="{{ playlist.tracks[0].cover_url or url_for('static', filename='img/default-cover.png') }}" alt="{{ playlist.name }}">
+                    {% else %}
+                    <i class="fas fa-music"></i>
+                    {% endif %}
+                </div>
+                <div class="playlist-info">
+                    <div class="playlist-name">{{ playlist.name }}</div>
+                    <div class="playlist-track-count">{{ playlist.tracks|length }} songs</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No public playlists</div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.profile-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.profile-header {
+    display: flex;
+    gap: 32px;
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 24px;
+    margin-bottom: 32px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.profile-avatar img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent-color);
+}
+.profile-info {
+    flex: 1;
+}
+.profile-info h1 {
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+}
+.profile-stats {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+.stat {
+    text-align: center;
+}
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+.stat-label {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+.follow-btn {
+    background: var(--accent-color);
+    border: none;
+    padding: 8px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.follow-btn.following {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+.follow-btn:hover {
+    transform: scale(1.02);
+}
+.profile-section {
+    margin-bottom: 48px;
+}
+.profile-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+}
+.track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.track-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.track-item:hover {
+    background: var(--bg-tertiary);
+}
+.track-cover {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.track-info {
+    flex: 1;
+}
+.track-title {
+    font-weight: 500;
+}
+.track-artist {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+.track-plays {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    min-width: 80px;
+    text-align: right;
+}
+.track-duration {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    width: 50px;
+    text-align: right;
+}
+.track-play-btn {
+    background: none;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--accent-color);
+}
+.playlists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+.playlist-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.playlist-card:hover {
+    background: var(--bg-tertiary);
+    transform: translateY(-2px);
+}
+.playlist-cover {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.playlist-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.playlist-cover i {
+    font-size: 24px;
+    color: var(--text-secondary);
+}
+.playlist-name {
+    font-weight: 500;
+}
+.playlist-track-count {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border-radius: 16px;
+}
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    .profile-stats {
+        justify-content: center;
+    }
+    .playlists-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Follow button AJAX
+const followBtn = document.getElementById('followBtn');
+if (followBtn) {
+    followBtn.addEventListener('click', async () => {
+        const userId = followBtn.getAttribute('data-user-id');
+        const isFollowing = followBtn.classList.contains('following');
+        try {
+            const resp = await fetch(`/api/user/${userId}/follow`, { method: 'POST' });
+            const data = await resp.json();
+            if (resp.ok) {
+                if (data.following) {
+                    followBtn.classList.add('following');
+                    followBtn.textContent = 'Unfollow';
+                } else {
+                    followBtn.classList.remove('following');
+                    followBtn.textContent = 'Follow';
+                }
+                // Optionally refresh follower count (you could update the DOM)
+                location.reload();
+            } else {
+                alert(data.error || 'Action failed');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error');
+        }
+    });
+}
+
+// Play buttons
+document.querySelectorAll('.track-play-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = btn.getAttribute('data-track-id');
+        if (window.player) window.player.playTrack(parseInt(trackId));
+    });
+});
+
+// Track item click to detail
+document.querySelectorAll('.track-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        if (e.target.closest('.track-play-btn')) return;
+        const trackId = item.getAttribute('data-track-id');
+        if (trackId) window.location.href = `/track/${trackId}`;
+    });
+});
+
+// Playlist click to detail
+document.querySelectorAll('.playlist-card').forEach(card => {
+    card.addEventListener('click', () => {
+        const playlistId = card.getAttribute('data-playlist-id');
+        if (playlistId) window.location.href = `/playlist/${playlistId}`;
+    });
+});
+</script>
+{% endblock %}

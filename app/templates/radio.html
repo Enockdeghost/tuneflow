@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Radio - {{ seed_track.title }} | TuneFlow{% endblock %}
+
+{% block content %}
+<div class="radio-container">
+    <div class="radio-header">
+        <div class="seed-info">
+            <i class="fas fa-broadcast-tower"></i>
+            <h1>Radio: {{ seed_track.title }}</h1>
+            <p>Based on {{ seed_track.artist or 'similar tracks' }}</p>
+        </div>
+        <button id="playRadioBtn" class="play-radio-btn">
+            <i class="fas fa-play"></i> Play Radio
+        </button>
+    </div>
+
+    <div class="radio-seed">
+        <div class="seed-card">
+            <img class="seed-cover" src="{{ seed_track.cover_url or url_for('static', filename='img/default-cover.png') }}" alt="{{ seed_track.title }}">
+            <div class="seed-details">
+                <div class="seed-title">{{ seed_track.title }}</div>
+                <div class="seed-artist">{{ seed_track.artist or 'Unknown Artist' }}</div>
+                <div class="seed-genre">{{ seed_track.genre or 'Various' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="radio-tracks">
+        <h2>Recommended Tracks</h2>
+        <div class="track-list">
+            {% for track in radio_tracks %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <div class="track-rank">{{ loop.index }}</div>
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+                <button class="track-add-btn" data-track-id="{{ track.id }}" title="Add to queue"><i class="fas fa-plus"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.radio-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.radio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.radio-header h1 {
+    font-size: 1.8rem;
+    margin: 8px 0 0;
+}
+.play-radio-btn {
+    background: var(--accent-color);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+}
+.play-radio-btn:hover {
+    transform: scale(1.02);
+}
+.radio-seed {
+    margin-bottom: 32px;
+}
+.seed-card {
+    display: flex;
+    gap: 20px;
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    padding: 20px;
+    align-items: center;
+}
+.seed-cover {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.seed-details {
+    flex: 1;
+}
+.seed-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+.seed-artist {
+    color: var(--text-secondary);
+    margin: 4px 0;
+}
+.seed-genre {
+    display: inline-block;
+    background: var(--bg-tertiary);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+.radio-tracks h2 {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+}
+.track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.track-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    transition: background 0.2s;
+    cursor: pointer;
+}
+.track-item:hover {
+    background: var(--bg-tertiary);
+}
+.track-rank {
+    width: 40px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--accent-color);
+}
+.track-cover {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.track-info {
+    flex: 1;
+}
+.track-title {
+    font-weight: 500;
+}
+.track-artist {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+.track-duration {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    width: 50px;
+    text-align: right;
+}
+.track-play-btn, .track-add-btn {
+    background: none;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+}
+.track-play-btn:hover {
+    color: var(--accent-color);
+    background: var(--bg-tertiary);
+}
+.track-add-btn:hover {
+    color: var(--accent-color);
+    background: var(--bg-tertiary);
+}
+@media (max-width: 768px) {
+    .seed-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    .track-rank {
+        width: 30px;
+    }
+}
+</style>
+
+<script>
+// Build queue from seed + radio tracks
+const seedTrack = {{ seed_track|tojson }};
+const radioTracks = {{ radio_tracks|tojson }};
+
+document.getElementById('playRadioBtn').addEventListener('click', () => {
+    const allTracks = [seedTrack, ...radioTracks];
+    if (window.player) {
+        window.player.setQueue(allTracks, 0);
+    }
+});
+
+document.querySelectorAll('.track-play-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = btn.getAttribute('data-track-id');
+        if (window.player) window.player.playTrack(parseInt(trackId));
+    });
+});
+
+document.querySelectorAll('.track-add-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = parseInt(btn.getAttribute('data-track-id'));
+        const track = radioTracks.find(t => t.id === trackId);
+        if (track && window.player) {
+            window.player.addToQueue(track);
+            alert('Added to queue');
+        }
+    });
+});
+
+document.querySelectorAll('.track-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        if (e.target.closest('.track-play-btn') || e.target.closest('.track-add-btn')) return;
+        const trackId = item.getAttribute('data-track-id');
+        if (trackId) window.location.href = `/track/${trackId}`;
+    });
+});
+</script>
+{% endblock %}

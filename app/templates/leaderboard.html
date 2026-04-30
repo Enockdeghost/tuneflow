@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard - TuneFlow{% endblock %}
+
+{% block content %}
+<div class="leaderboard-container">
+    <h1>Leaderboard</h1>
+
+    <!-- Top Uploaders -->
+    <div class="leaderboard-section">
+        <h2>Top Uploaders</h2>
+        <div class="leaderboard-list">
+            {% for user, track_count, total_plays in top_uploaders %}
+            <div class="leaderboard-item" data-user-id="{{ user.id }}">
+                <div class="rank">{{ loop.index }}</div>
+                <img class="avatar" src="{{ user.avatar or url_for('static', filename='img/default-avatar.png') }}" alt="{{ user.username }}">
+                <div class="user-info">
+                    <div class="username">{{ user.username }}</div>
+                    <div class="stats">
+                        <span><i class="fas fa-music"></i> {{ track_count }} tracks</span>
+                        <span><i class="fas fa-headphones"></i> {{ total_plays }} plays</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top Listeners -->
+    <div class="leaderboard-section">
+        <h2>Top Listeners</h2>
+        <div class="leaderboard-list">
+            {% for user, play_count, total_seconds in top_listeners %}
+            <div class="leaderboard-item" data-user-id="{{ user.id }}">
+                <div class="rank">{{ loop.index }}</div>
+                <img class="avatar" src="{{ user.avatar or url_for('static', filename='img/default-avatar.png') }}" alt="{{ user.username }}">
+                <div class="user-info">
+                    <div class="username">{{ user.username }}</div>
+                    <div class="stats">
+                        <span><i class="fas fa-play-circle"></i> {{ play_count }} listens</span>
+                        <span><i class="fas fa-clock"></i> {{ (total_seconds // 3600) }}h {{ ((total_seconds % 3600) // 60) }}m</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Most Followed -->
+    <div class="leaderboard-section">
+        <h2>Most Followed</h2>
+        <div class="leaderboard-list">
+            {% for user, follower_count in most_followed %}
+            <div class="leaderboard-item" data-user-id="{{ user.id }}">
+                <div class="rank">{{ loop.index }}</div>
+                <img class="avatar" src="{{ user.avatar or url_for('static', filename='img/default-avatar.png') }}" alt="{{ user.username }}">
+                <div class="user-info">
+                    <div class="username">{{ user.username }}</div>
+                    <div class="stats">
+                        <span><i class="fas fa-users"></i> {{ follower_count }} followers</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.leaderboard-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.leaderboard-container h1 {
+    font-size: 2rem;
+    margin-bottom: 24px;
+}
+.leaderboard-section {
+    margin-bottom: 48px;
+}
+.leaderboard-section h2 {
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--accent-color);
+    padding-left: 12px;
+}
+.leaderboard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.leaderboard-item:hover {
+    background: var(--bg-tertiary);
+    transform: translateX(4px);
+}
+.rank {
+    width: 50px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--accent-color);
+}
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.user-info {
+    flex: 1;
+}
+.username {
+    font-weight: 600;
+    font-size: 1rem;
+}
+.stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+.stats i {
+    width: 16px;
+    margin-right: 4px;
+}
+@media (max-width: 768px) {
+    .rank {
+        width: 40px;
+        font-size: 1rem;
+    }
+    .avatar {
+        width: 40px;
+        height: 40px;
+    }
+    .stats {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+</style>
+
+<script>
+document.querySelectorAll('.leaderboard-item').forEach(item => {
+    item.addEventListener('click', () => {
+        const userId = item.getAttribute('data-user-id');
+        if (userId) {
+            // Redirect to user's public profile page (which we'll implement next)
+            window.location.href = `/profile/${userId}`;
+        }
+    });
+});
+</script>
+{% endblock %}

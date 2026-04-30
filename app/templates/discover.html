@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Discover - TuneFlow{% endblock %}
+
+{% block content %}
+<div class="discover-container">
+    <h1>Discover</h1>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+        <form method="get" action="{{ url_for('frontend.discover') }}" class="filters-form">
+            <div class="filter-group">
+                <label for="genre">Genre</label>
+                <select name="genre" id="genre" class="filter-select">
+                    <option value="">All Genres</option>
+                    {% for g in all_genres %}
+                    <option value="{{ g }}" {% if selected_genre == g %}selected{% endif %}>{{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="sort">Sort by</label>
+                <select name="sort" id="sort" class="filter-select">
+                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="random" {% if sort == 'random' %}selected{% endif %}>Random</option>
+                </select>
+            </div>
+            <button type="submit" class="filter-btn">Apply</button>
+        </form>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section">
+        {% if tracks %}
+        <div class="track-grid">
+            {% for track in tracks %}
+            <div class="track-card" data-track-id="{{ track.id }}">
+                <div class="card-image">
+                    <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}" alt="{{ track.title }}" loading="lazy">
+                    <button class="play-button" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+                </div>
+                <div class="card-info">
+                    <div class="card-title">{{ track.title }}</div>
+                    <div class="card-subtitle">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-music"></i>
+            <p>No tracks found</p>
+            <p class="small">Try changing the filters</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.discover-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.discover-container h1 {
+    font-size: 2rem;
+    margin-bottom: 24px;
+}
+.filters-bar {
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 32px;
+}
+.filters-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+}
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 150px;
+}
+.filter-group label {
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+.filter-select {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.filter-btn {
+    background: var(--accent-color);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+    color: #000;
+}
+.filter-btn:hover {
+    transform: translateY(-2px);
+}
+.results-section {
+    margin-top: 20px;
+}
+.track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+}
+.track-card {
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    padding: 12px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.track-card:hover {
+    background: var(--bg-tertiary);
+    transform: translateY(-4px);
+}
+.card-image {
+    position: relative;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.card-image img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+.play-button {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: var(--accent-color);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.2s;
+    cursor: pointer;
+    color: #000;
+}
+.track-card:hover .play-button {
+    opacity: 1;
+    transform: scale(1);
+}
+.card-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.card-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 16px;
+}
+.empty-state .small {
+    font-size: 0.8rem;
+    margin-top: 8px;
+}
+@media (max-width: 768px) {
+    .track-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 16px;
+    }
+    .filters-form {
+        flex-direction: column;
+    }
+    .filter-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+document.querySelectorAll('.play-button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = btn.getAttribute('data-track-id');
+        if (window.player) window.player.playTrack(parseInt(trackId));
+    });
+});
+document.querySelectorAll('.track-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+        if (e.target.closest('.play-button')) return;
+        const trackId = card.getAttribute('data-track-id');
+        if (trackId) window.location.href = `/track/${trackId}`;
+    });
+});
+</script>
+{% endblock %}

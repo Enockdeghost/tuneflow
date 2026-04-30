@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Charts - TuneFlow{% endblock %}
+
+{% block content %}
+<div class="charts-container">
+    <h1>Charts</h1>
+
+    <!-- Weekly Top -->
+    <section class="chart-section">
+        <h2>Weekly Top 20</h2>
+        <div class="track-list">
+            {% for track, plays in weekly_top %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <div class="track-rank">{{ loop.index }}</div>
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-plays">{{ plays }} plays</div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Monthly Top -->
+    <section class="chart-section">
+        <h2>Monthly Top 20</h2>
+        <div class="track-list">
+            {% for track, plays in monthly_top %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <div class="track-rank">{{ loop.index }}</div>
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-plays">{{ plays }} plays</div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Rising Tracks -->
+    <section class="chart-section">
+        <h2>Rising</h2>
+        <div class="track-list">
+            {% for track, plays in rising %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <div class="track-rank">{{ loop.index }}</div>
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-plays">{{ plays }} plays this week</div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<style>
+.charts-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.charts-container h1 {
+    font-size: 2rem;
+    margin-bottom: 24px;
+}
+.chart-section {
+    margin-bottom: 48px;
+}
+.chart-section h2 {
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--accent-color);
+    padding-left: 12px;
+}
+.track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.track-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    transition: background 0.2s;
+    cursor: pointer;
+}
+.track-item:hover {
+    background: var(--bg-tertiary);
+}
+.track-rank {
+    width: 50px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--accent-color);
+}
+.track-cover {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.track-info {
+    flex: 1;
+}
+.track-title {
+    font-weight: 500;
+}
+.track-artist {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+.track-plays {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    min-width: 100px;
+    text-align: right;
+}
+.track-duration {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    width: 50px;
+    text-align: right;
+}
+.track-play-btn {
+    background: none;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--accent-color);
+    transition: background 0.2s;
+}
+.track-play-btn:hover {
+    background: var(--bg-tertiary);
+}
+@media (max-width: 768px) {
+    .track-plays {
+        display: none;
+    }
+    .track-rank {
+        width: 40px;
+    }
+}
+</style>
+
+<script>
+document.querySelectorAll('.track-play-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = btn.getAttribute('data-track-id');
+        if (window.player) window.player.playTrack(parseInt(trackId));
+    });
+});
+document.querySelectorAll('.track-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        if (e.target.closest('.track-play-btn')) return;
+        const trackId = item.getAttribute('data-track-id');
+        if (trackId) window.location.href = `/track/${trackId}`;
+    });
+});
+</script>
+{% endblock %}

@@ -1,722 +1,1339 @@
 {% extends "base.html" %}
-{% block title %}Home - TuneFlow{% endblock %}
+{% block title %}Home — TuneFlow{% endblock %}
 
 {% block content %}
-<div class="home-container">
-    <!-- Hero Banner -->
-    <div class="hero">
-        <div class="hero-content">
-            <h1>Welcome to TuneFlow</h1>
-            <p>Stream millions of songs, create playlists, discover new music, and enjoy personalized mixes — all for free.</p>
-            <div class="hero-buttons">
-                {% if not user %}
-                <a href="{{ url_for('frontend.register') }}" class="btn btn-primary btn-hero">Get Started Free</a>
-                <a href="{{ url_for('frontend.login') }}" class="btn btn-secondary btn-hero">Login</a>
-                {% else %}
-                <a href="{{ url_for('frontend.library') }}" class="btn btn-primary btn-hero">Open Your Library</a>
-                {% endif %}
-                <a href="#local-music" class="btn btn-secondary btn-hero" id="localMusicLink">
-                    <i class="fas fa-music"></i> Local Music
-                </a>
-            </div>
-        </div>
-        <div class="hero-image">
-            <i class="fas fa-headphones-alt"></i>
-        </div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<div class="tf-home">
+
+  <section class="tf-hero">
+    <!-- Animated background -->
+    <div class="tf-hero-bg">
+      <div class="tf-orb tf-orb-1"></div>
+      <div class="tf-orb tf-orb-2"></div>
+      <div class="tf-orb tf-orb-3"></div>
+      <div class="tf-grain"></div>
     </div>
 
-    <!-- Jump Back In -->
-    <section class="section">
-        <div class="section-header">
-            <h2><i class="fas fa-clock section-icon"></i> Jump Back In</h2>
-            <a href="{{ url_for('frontend.history') }}" class="see-all">See All <i class="fas fa-arrow-right"></i></a>
+    <!-- Content -->
+    <div class="tf-hero-body">
+      <div class="tf-hero-text">
+        <span class="tf-pill">🎧 Free &amp; Unlimited</span>
+        <h1 class="tf-hero-h1">Your music,<br><em>your world.</em></h1>
+        <p class="tf-hero-p">Stream, discover and share. Personalized just for you — beautifully simple, endlessly powerful.</p>
+        <div class="tf-hero-cta">
+          {% if not user %}
+          <a href="{{ url_for('frontend.register') }}" class="tf-btn tf-btn-white">
+            <i class="fas fa-rocket"></i> Get Started Free
+          </a>
+          <a href="{{ url_for('frontend.login') }}" class="tf-btn tf-btn-glass">Sign In</a>
+          {% else %}
+          <a href="{{ url_for('frontend.library') }}" class="tf-btn tf-btn-white">
+            <i class="fas fa-music"></i> My Library
+          </a>
+          <a href="{{ url_for('frontend.discover') }}" class="tf-btn tf-btn-glass">Discover</a>
+          {% endif %}
+          <button class="tf-btn tf-btn-icon" id="localMusicLink" title="Local Files">
+            <i class="fas fa-folder-open"></i>
+          </button>
         </div>
-        {% if recent_played and recent_played|length > 0 %}
-        <div class="card-grid horizontal-scroll">
-            {% for track in recent_played[:10] %}
-            <div class="track-card" data-track-id="{{ track.id }}">
-                <div class="card-image">
-                    <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}" 
-                         alt="{{ track.title }}" loading="lazy">
-                    <button class="play-button" data-track-id="{{ track.id }}">
-                        <i class="fas fa-play"></i>
-                    </button>
-                </div>
-                <div class="card-info">
-                    <div class="card-title">{{ track.title }}</div>
-                    <div class="card-subtitle">{{ track.artist or 'Unknown Artist' }}</div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-small">
-            <i class="fas fa-history"></i>
-            <p>No recently played tracks yet.<br>Start listening!</p>
-        </div>
-        {% endif %}
-    </section>
 
-    <!-- Made For You -->
-    <section class="section">
-        <div class="section-header">
-            <h2><i class="fas fa-star section-icon"></i> Made for You</h2>
-            <a href="{{ url_for('frontend.search') }}" class="see-all">See All <i class="fas fa-arrow-right"></i></a>
+        <!-- Stat row -->
+        <div class="tf-hero-stats">
+          <div class="tf-hero-stat">
+            <span class="tf-hero-stat-n">{{ trending|length }}+</span>
+            <span class="tf-hero-stat-l">Trending</span>
+          </div>
+          <div class="tf-hero-stat-divider"></div>
+          <div class="tf-hero-stat">
+            <span class="tf-hero-stat-n">{{ popular_playlists|length }}+</span>
+            <span class="tf-hero-stat-l">Playlists</span>
+          </div>
+          <div class="tf-hero-stat-divider"></div>
+          <div class="tf-hero-stat">
+            <span class="tf-hero-stat-n">∞</span>
+            <span class="tf-hero-stat-l">Free Forever</span>
+          </div>
         </div>
-        {% if made_for_you and made_for_you|length > 0 %}
-        <div class="card-grid">
-            {% for track in made_for_you[:10] %}
-            <div class="track-card" data-track-id="{{ track.id }}">
-                <div class="card-image">
-                    <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}" 
-                         alt="{{ track.title }}" loading="lazy">
-                    <button class="play-button" data-track-id="{{ track.id }}">
-                        <i class="fas fa-play"></i>
-                    </button>
-                </div>
-                <div class="card-info">
-                    <div class="card-title">{{ track.title }}</div>
-                    <div class="card-subtitle">{{ track.artist or 'Unknown Artist' }}</div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state-small">
-            <i class="fas fa-headphones"></i>
-            <p>Personalized recommendations will appear as you listen more.</p>
-        </div>
-        {% endif %}
-    </section>
+      </div>
 
-    <!-- New Releases -->
-    <section class="section">
-        <div class="section-header">
-            <h2><i class="fas fa-newspaper section-icon"></i> New Releases</h2>
-            <a href="{{ url_for('frontend.search') }}?sort=recent" class="see-all">See All <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="card-grid">
-            {% for track in recent[:10] %}
-            <div class="track-card" data-track-id="{{ track.id }}">
-                <div class="card-image">
-                    <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}" 
-                         alt="{{ track.title }}" loading="lazy">
-                    <button class="play-button" data-track-id="{{ track.id }}">
-                        <i class="fas fa-play"></i>
-                    </button>
-                </div>
-                <div class="card-info">
-                    <div class="card-title">{{ track.title }}</div>
-                    <div class="card-subtitle">{{ track.artist or 'Unknown Artist' }}</div>
-                </div>
+      <!-- Vinyl visual -->
+      <div class="tf-hero-visual" aria-hidden="true">
+        <div class="tf-vinyl-wrap">
+          <div class="tf-vinyl-disc">
+            <div class="tf-vinyl-label">
+              <i class="fas fa-music"></i>
             </div>
-            {% endfor %}
+          </div>
+          <div class="tf-vinyl-reflection"></div>
         </div>
-    </section>
+        <div class="tf-hero-wave">
+          {% for i in range(24) %}
+          <span class="tf-wave-bar" style="--wi:{{ i }}"></span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <!-- Top Charts -->
-    <section class="section">
-        <div class="section-header">
-            <h2><i class="fas fa-chart-line section-icon"></i> Top Charts</h2>
-            <a href="{{ url_for('frontend.search') }}?sort=popular" class="see-all">See All <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="card-grid">
-            {% for track in trending[:10] %}
-            <div class="track-card" data-track-id="{{ track.id }}">
-                <div class="card-image">
-                    <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}" 
-                         alt="{{ track.title }}" loading="lazy">
-                    <button class="play-button" data-track-id="{{ track.id }}">
-                        <i class="fas fa-play"></i>
-                    </button>
-                </div>
-                <div class="card-info">
-                    <div class="card-title">{{ track.title }}</div>
-                    <div class="card-subtitle">{{ track.artist or 'Unknown Artist' }}</div>
-                </div>
+  <section class="tf-section tf-reveal">
+    <div class="tf-sec-head">
+      <div>
+        <div class="tf-eyebrow">Your Activity</div>
+        <h2 class="tf-sec-title"><i class="fas fa-clock-rotate-left"></i> Jump Back In</h2>
+      </div>
+      <a href="{{ url_for('frontend.history') }}" class="tf-see-all">History <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    {% if recent_played and recent_played|length > 0 %}
+    <div class="tf-rail-wrap">
+      <button class="tf-rail-btn tf-rail-prev" data-rail="recent" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+      <div class="tf-rail" id="rail-recent">
+        {% for track in recent_played[:10] %}
+        <div class="tf-card track-card" data-track-id="{{ track.id }}" style="--ci:{{ loop.index0 }}">
+          <div class="tf-card-art">
+            <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}"
+                 alt="{{ track.title }}" loading="lazy" decoding="async">
+            <div class="tf-card-scrim">
+              <button class="tf-card-play play-button" data-track-id="{{ track.id }}" aria-label="Play {{ track.title }}">
+                <i class="fas fa-play"></i>
+              </button>
             </div>
-            {% endfor %}
+          </div>
+          <div class="tf-card-meta">
+            <div class="tf-card-title">{{ track.title }}</div>
+            <div class="tf-card-sub">{{ track.artist or 'Unknown Artist' }}</div>
+          </div>
         </div>
-    </section>
+        {% endfor %}
+      </div>
+      <button class="tf-rail-btn tf-rail-next" data-rail="recent" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    {% else %}
+    <div class="tf-empty-state">
+      <div class="tf-empty-icon"><i class="fas fa-headphones"></i></div>
+      <p>Start listening to build your history</p>
+      <a href="{{ url_for('frontend.trending') }}" class="tf-btn tf-btn-outline tf-btn-sm">Browse Trending</a>
+    </div>
+    {% endif %}
+  </section>
 
-    <!-- Popular Playlists -->
-    <section class="section">
-        <div class="section-header">
-            <h2><i class="fas fa-headphones section-icon"></i> Popular Playlists & Radio</h2>
-            <a href="{{ url_for('frontend.search') }}?tab=playlists" class="see-all">Browse All <i class="fas fa-arrow-right"></i></a>
-        </div>
-        <div class="card-grid">
-            {% for playlist in popular_playlists[:10] %}
-            <div class="track-card playlist-card" data-playlist-id="{{ playlist.id }}">
-                <div class="card-image">
-                    <img src="{{ playlist.cover_url or url_for('static', filename='img/default-cover.png') }}" 
-                         alt="{{ playlist.name }}" loading="lazy">
-                    <button class="play-button" data-playlist-id="{{ playlist.id }}">
-                        <i class="fas fa-play"></i>
-                    </button>
-                </div>
-                <div class="card-info">
-                    <div class="card-title">{{ playlist.name }}</div>
-                    <div class="card-subtitle">{{ playlist.description or 'Curated playlist' }}</div>
-                </div>
+
+  <section class="tf-section tf-reveal">
+    <div class="tf-sec-head">
+      <div>
+        <div class="tf-eyebrow">Personalized</div>
+        <h2 class="tf-sec-title"><i class="fas fa-wand-magic-sparkles"></i> Made for You</h2>
+      </div>
+      <a href="{{ url_for('frontend.discover') }}" class="tf-see-all">Discover <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    {% if made_for_you and made_for_you|length > 0 %}
+    <div class="tf-rail-wrap">
+      <button class="tf-rail-btn tf-rail-prev" data-rail="mfy"><i class="fas fa-chevron-left"></i></button>
+      <div class="tf-rail" id="rail-mfy">
+        {% for track in made_for_you[:10] %}
+        <div class="tf-card track-card" data-track-id="{{ track.id }}" style="--ci:{{ loop.index0 }}">
+          <div class="tf-card-art">
+            <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}"
+                 alt="{{ track.title }}" loading="lazy" decoding="async">
+            {% if track.genre %}
+            <span class="tf-genre-chip">{{ track.genre }}</span>
+            {% endif %}
+            <div class="tf-card-scrim">
+              <button class="tf-card-play play-button" data-track-id="{{ track.id }}" aria-label="Play {{ track.title }}">
+                <i class="fas fa-play"></i>
+              </button>
             </div>
-            {% endfor %}
+          </div>
+          <div class="tf-card-meta">
+            <div class="tf-card-title">{{ track.title }}</div>
+            <div class="tf-card-sub">{{ track.artist or 'Unknown Artist' }}</div>
+          </div>
         </div>
-    </section>
+        {% endfor %}
+      </div>
+      <button class="tf-rail-btn tf-rail-next" data-rail="mfy"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    {% else %}
+    <div class="tf-empty-state">
+      <div class="tf-empty-icon"><i class="fas fa-star"></i></div>
+      <p>Listen more to get personalized recommendations</p>
+    </div>
+    {% endif %}
+  </section>
 
-    <!-- Local Music Section -->
-    <section class="section local-section" id="local-music">
-        <div class="section-header">
-            <h2><i class="fas fa-database section-icon"></i> Your Local Music</h2>
-            <button class="add-local-btn" id="addLocalFilesBtn">
-                <i class="fas fa-plus"></i> Add Files
-            </button>
+
+  <section class="tf-section tf-reveal">
+    <div class="tf-sec-head">
+      <div>
+        <div class="tf-eyebrow">Fresh Drops</div>
+        <h2 class="tf-sec-title"><i class="fas fa-bolt"></i> New Releases</h2>
+      </div>
+      <a href="{{ url_for('frontend.community') }}" class="tf-see-all">See All <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="tf-rail-wrap">
+      <button class="tf-rail-btn tf-rail-prev" data-rail="new"><i class="fas fa-chevron-left"></i></button>
+      <div class="tf-rail" id="rail-new">
+        {% for track in recent[:10] %}
+        <div class="tf-card track-card" data-track-id="{{ track.id }}" style="--ci:{{ loop.index0 }}">
+          <div class="tf-card-art">
+            <img src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}"
+                 alt="{{ track.title }}" loading="lazy" decoding="async">
+            <span class="tf-new-badge">NEW</span>
+            <div class="tf-card-scrim">
+              <button class="tf-card-play play-button" data-track-id="{{ track.id }}" aria-label="Play {{ track.title }}">
+                <i class="fas fa-play"></i>
+              </button>
+            </div>
+          </div>
+          <div class="tf-card-meta">
+            <div class="tf-card-title">{{ track.title }}</div>
+            <div class="tf-card-sub">{{ track.artist or 'Unknown Artist' }}</div>
+          </div>
         </div>
-        <div class="drop-zone" id="dropZone">
-            <i class="fas fa-music"></i>
-            <p>Drag & drop audio files here or <span class="browse-link">browse</span></p>
-            <input type="file" id="localFileInput" multiple accept="audio/*" style="display: none;">
+        {% endfor %}
+      </div>
+      <button class="tf-rail-btn tf-rail-next" data-rail="new"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </section>
+
+
+  <section class="tf-section tf-reveal">
+    <div class="tf-sec-head">
+      <div>
+        <div class="tf-eyebrow">Global</div>
+        <h2 class="tf-sec-title"><i class="fas fa-chart-line"></i> Top Charts</h2>
+      </div>
+      <a href="{{ url_for('frontend.charts') }}" class="tf-see-all">Full Charts <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="tf-charts-grid">
+      <!-- Left column: ranks 1-5 -->
+      <div class="tf-charts-col">
+        {% for track in trending[:5] %}
+        <div class="tf-chart-row track-card" data-track-id="{{ track.id }}" style="--ci:{{ loop.index0 }}">
+          <span class="tf-rank {% if loop.index <= 3 %}tf-rank-hot{% endif %}">
+            {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+          </span>
+          <img class="tf-chart-art" loading="lazy"
+               src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}"
+               alt="{{ track.title }}">
+          <div class="tf-chart-info">
+            <div class="tf-chart-name">{{ track.title }}</div>
+            <div class="tf-chart-artist">{{ track.artist or 'Unknown Artist' }}</div>
+          </div>
+          <div class="tf-chart-plays">
+            <i class="fas fa-headphones"></i>{{ track.play_count or 0 }}
+          </div>
+          <button class="tf-chart-playbtn play-button" data-track-id="{{ track.id }}" aria-label="Play">
+            <i class="fas fa-play"></i>
+          </button>
         </div>
-        <div id="localTrackList" class="local-track-list"></div>
-    </section>
-</div>
+        {% endfor %}
+      </div>
+
+      <!-- Right column: ranks 6-10 -->
+      <div class="tf-charts-col">
+        {% for track in trending[5:10] %}
+        <div class="tf-chart-row track-card" data-track-id="{{ track.id }}" style="--ci:{{ loop.index0 }}">
+          <span class="tf-rank">{{ loop.index + 5 }}</span>
+          <img class="tf-chart-art" loading="lazy"
+               src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}"
+               alt="{{ track.title }}">
+          <div class="tf-chart-info">
+            <div class="tf-chart-name">{{ track.title }}</div>
+            <div class="tf-chart-artist">{{ track.artist or 'Unknown Artist' }}</div>
+          </div>
+          <div class="tf-chart-plays">
+            <i class="fas fa-headphones"></i>{{ track.play_count or 0 }}
+          </div>
+          <button class="tf-chart-playbtn play-button" data-track-id="{{ track.id }}" aria-label="Play">
+            <i class="fas fa-play"></i>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+
+  <section class="tf-section tf-reveal">
+    <div class="tf-sec-head">
+      <div>
+        <div class="tf-eyebrow">Curated For You</div>
+        <h2 class="tf-sec-title"><i class="fas fa-list-music"></i> Popular Playlists</h2>
+      </div>
+      <a href="{{ url_for('frontend.playlists') }}" class="tf-see-all">Browse All <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="tf-rail-wrap">
+      <button class="tf-rail-btn tf-rail-prev" data-rail="pl"><i class="fas fa-chevron-left"></i></button>
+      <div class="tf-rail" id="rail-pl">
+        {% for playlist in popular_playlists[:10] %}
+        <div class="tf-card tf-card-wide playlist-card" data-playlist-id="{{ playlist.id }}" style="--ci:{{ loop.index0 }}">
+          <div class="tf-card-art">
+            <img src="{{ playlist.cover_url if playlist.cover_url else url_for('static', filename='img/default-cover.png') }}"
+                 alt="{{ playlist.name }}" loading="lazy" decoding="async">
+            <div class="tf-card-scrim">
+              <button class="tf-card-play play-button" data-playlist-id="{{ playlist.id }}" aria-label="Play playlist">
+                <i class="fas fa-play"></i>
+              </button>
+            </div>
+          </div>
+          <div class="tf-card-meta">
+            <div class="tf-card-title">{{ playlist.name }}</div>
+            <div class="tf-card-sub">{{ playlist.description or 'Curated playlist' }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <button class="tf-rail-btn tf-rail-next" data-rail="pl"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </section>
+
+
+  <section class="tf-section tf-local tf-reveal" id="local-music">
+    <div class="tf-sec-head">
+      <div>
+        <div class="tf-eyebrow">Offline</div>
+        <h2 class="tf-sec-title"><i class="fas fa-hard-drive"></i> Your Local Music</h2>
+      </div>
+      <button class="tf-btn tf-btn-outline tf-btn-sm" id="addLocalFilesBtn">
+        <i class="fas fa-plus"></i> Add Files
+      </button>
+    </div>
+
+    <div class="tf-dropzone" id="dropZone">
+      <input type="file" id="localFileInput" multiple accept="audio/*" style="display:none">
+      <div class="tf-dropzone-body">
+        <div class="tf-dropzone-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+        <p class="tf-dropzone-title">Drop your music here</p>
+        <p class="tf-dropzone-sub">or <span class="browse-link tf-browse">browse files</span> — MP3, WAV, FLAC, OGG, M4A</p>
+      </div>
+    </div>
+
+    <div id="localTrackList" class="tf-local-list"></div>
+  </section>
+
+</div><!-- /.tf-home -->
 
 <style>
-/* ============== ORIGINAL STYLES + ENHANCED iPHONE RESPONSIVENESS ============== */
-.home-container {
-    max-width: 1480px;
-    margin: 0 auto;
-    padding: 20px;
-    box-sizing: border-box;
+.tf-home {
+  --tf-font-d: 'Syne', sans-serif;
+  --tf-font-b: 'DM Sans', sans-serif;
+  --tf-r-s: 14px;
+  --tf-r-m: 20px;
+  --tf-r-l: 26px;
+  --tf-r-xl: 32px;
+  --tf-spring: cubic-bezier(0.34,1.56,0.64,1);
+  --tf-ease:   cubic-bezier(0.4,0,0.2,1);
+  --tf-glow: 0 0 28px color-mix(in srgb,var(--accent-color) 40%,transparent);
+  font-family: var(--tf-font-b);
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: 20px 24px 120px;
+  box-sizing: border-box;
 }
 
-.hero {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(145deg, var(--accent-color), #d43f00);
-    border-radius: 28px;
-    padding: 60px 50px;
-    margin-bottom: 50px;
-    color: #000;
-    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.25);
-    overflow: hidden;
+/* ── HERO ── */
+.tf-hero {
+  position: relative;
+  border-radius: var(--tf-r-xl);
+  overflow: hidden;
+  margin-bottom: 64px;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
 }
 
-.hero-content h1 {
-    font-size: clamp(2.2rem, 6vw, 3.4rem);
-    font-weight: 700;
-    margin-bottom: 16px;
-    line-height: 1.1;
+.tf-hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 140% 90% at 60% -10%,
+      color-mix(in srgb, var(--accent-color) 75%, #c43000) 0%,
+      color-mix(in srgb, var(--accent-color) 18%, transparent) 55%,
+      transparent 80%
+    ),
+    var(--bg-secondary, #1a1a1a);
 }
 
-.hero-content p {
-    font-size: 1.1rem;
-    max-width: 460px;
-    opacity: 0.95;
-    margin-bottom: 28px;
+/* Orbs */
+.tf-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  animation: tf-float 10s ease-in-out infinite;
+}
+.tf-orb-1 {
+  width: 380px; height: 380px;
+  background: var(--accent-color);
+  top: -80px; right: 18%;
+  opacity: 0.22;
+}
+.tf-orb-2 {
+  width: 240px; height: 240px;
+  background: #ff6b35;
+  bottom: -40px; right: 38%;
+  opacity: 0.18;
+  animation-delay: -4s;
+}
+.tf-orb-3 {
+  width: 160px; height: 160px;
+  background: #ffd166;
+  top: 35%; right: 6%;
+  opacity: 0.12;
+  animation-delay: -7s;
+}
+@keyframes tf-float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-22px) scale(1.04); }
 }
 
-.hero-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+/* Grain texture */
+.tf-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
 }
 
-.btn-hero {
-    padding: 14px 28px;
-    border-radius: 50px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    white-space: nowrap;
-    min-height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.tf-hero-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  width: 100%;
+  padding: 64px 60px;
 }
 
-.btn-primary {
-    background: #000;
-    color: #fff;
+.tf-hero-text {
+  flex: 1;
+  max-width: 540px;
 }
 
-.btn-secondary {
-    background: rgba(255,255,255,0.25);
-    color: #000;
-    backdrop-filter: blur(10px);
+/* Hero badge pill */
+.tf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.13);
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255,255,255,0.92);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 7px 16px;
+  border-radius: 50px;
+  margin-bottom: 22px;
+  animation: tf-rise 0.55s ease both;
 }
 
-.btn-hero:hover {
-    transform: translateY(-4px);
+.tf-hero-h1 {
+  font-family: var(--tf-font-d);
+  font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #fff;
+  margin: 0 0 18px;
+  animation: tf-rise 0.55s ease 0.08s both;
 }
 
-.hero-image i {
-    font-size: 180px;
-    color: rgba(0,0,0,0.12);
+.tf-hero-h1 em {
+  font-style: normal;
+  color: var(--accent-color);
+  /* Ensure readable against any accent color */
+  filter: brightness(1.15);
 }
 
-/* Sections */
-.section {
-    margin-bottom: 52px;
+.tf-hero-p {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.78);
+  max-width: 420px;
+  margin-bottom: 34px;
+  font-weight: 300;
+  animation: tf-rise 0.55s ease 0.15s both;
 }
 
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    gap: 12px;
+.tf-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 40px;
+  animation: tf-rise 0.55s ease 0.22s both;
 }
 
-.section-header h2 {
-    font-size: 1.55rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+/* Buttons */
+.tf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--tf-font-b);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 13px 26px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.25s var(--tf-spring), box-shadow 0.22s var(--tf-ease), background 0.18s ease;
+  white-space: nowrap;
+  min-height: 48px;
+  letter-spacing: 0.01em;
+}
+.tf-btn-white {
+  background: #fff;
+  color: #0a0a0a;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+}
+.tf-btn-white:hover  { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+.tf-btn-glass {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.tf-btn-glass:hover  { background: rgba(255,255,255,0.22); transform: translateY(-3px); }
+.tf-btn-icon {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+.tf-btn-icon:hover   { background: rgba(255,255,255,0.22); transform: scale(1.08); }
+.tf-btn-outline {
+  background: transparent;
+  color: var(--text-secondary, #aaa);
+  border: 1px solid var(--border-color, #333);
+}
+.tf-btn-outline:hover { border-color: var(--accent-color); color: var(--accent-color); transform: translateY(-2px); }
+.tf-btn-sm { padding: 9px 18px; font-size: 0.86rem; min-height: 36px; }
+
+/* Hero stat row */
+.tf-hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  animation: tf-rise 0.55s ease 0.3s both;
+}
+.tf-hero-stat { display: flex; flex-direction: column; gap: 2px; }
+.tf-hero-stat-n {
+  font-family: var(--tf-font-d);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+.tf-hero-stat-l { font-size: 0.75rem; color: rgba(255,255,255,0.55); font-weight: 400; letter-spacing: 0.04em; }
+.tf-hero-stat-divider { width: 1px; height: 36px; background: rgba(255,255,255,0.18); }
+
+/* Vinyl */
+.tf-hero-visual {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: tf-rise 0.65s ease 0.18s both;
 }
 
-.section-icon {
-    font-size: 1.25rem;
-    color: var(--accent-color);
+.tf-vinyl-wrap {
+  position: relative;
+  width: 230px;
+  height: 230px;
 }
 
-.see-all {
-    color: var(--accent-color);
-    text-decoration: none;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.tf-vinyl-disc {
+  width: 230px; height: 230px;
+  border-radius: 50%;
+  animation: tf-spin 7s linear infinite;
+  background:
+    radial-gradient(circle at 50% 50%,
+      #1c1c1c 0%, #1c1c1c 14%,
+      #2d2d2d 14.5%, #111 15%,
+      #232323 23%, #111 23.5%,
+      #232323 33%, #111 33.5%,
+      #222 43%, #111 43.5%,
+      #222 53%, #0e0e0e 100%
+    );
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,0.04),
+    0 24px 64px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.see-all:hover {
-    gap: 10px;
+.tf-vinyl-label {
+  width: 78px; height: 78px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-size: 26px;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.35);
+  /* Counter-rotate so icon stays upright */
+  animation: tf-spin-rev 7s linear infinite;
 }
 
-.card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 20px;
+@keyframes tf-spin     { to { transform: rotate(360deg);  } }
+@keyframes tf-spin-rev { to { transform: rotate(-360deg); } }
+
+.tf-vinyl-reflection {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px; height: 18px;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.4) 0%, transparent 70%);
+  filter: blur(10px);
 }
 
-.horizontal-scroll {
-    display: flex;
-    overflow-x: auto;
-    gap: 18px;
-    padding-bottom: 16px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+/* Waveform */
+.tf-hero-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 40px;
+}
+.tf-wave-bar {
+  display: block;
+  width: 3px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.45);
+  animation: tf-wave 1.3s ease-in-out infinite;
+  animation-delay: calc(var(--wi) * 0.055s);
+  /* varied heights via wi modulus */
+  height: calc(18% + (var(--wi) * 14 % 70) * 1%);
+}
+@keyframes tf-wave {
+  0%,100% { transform: scaleY(1);   opacity: 0.35; }
+  50%      { transform: scaleY(2.6); opacity: 0.9;  }
 }
 
-.horizontal-scroll .track-card {
-    flex: 0 0 180px;
+/* Hero entrance */
+@keyframes tf-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0);    }
 }
 
-.track-card, .playlist-card {
-    background: var(--bg-secondary);
-    border-radius: 20px;
-    padding: 14px;
-    transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+
+/* ── SECTIONS ─────────────────────────────── */
+.tf-section {
+  margin-bottom: 60px;
 }
 
-.track-card:hover, .playlist-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 30px -10px rgba(0,0,0,0.25);
-    background: var(--bg-tertiary);
+.tf-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.card-image {
-    position: relative;
-    margin-bottom: 14px;
-    border-radius: 14px;
-    overflow: hidden;
+.tf-eyebrow {
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+  margin-bottom: 5px;
 }
 
-.card-image img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    transition: transform 0.4s ease;
+.tf-sec-title {
+  font-family: var(--tf-font-d);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tf-sec-title i { color: var(--accent-color); font-size: 1.15rem; }
+
+.tf-see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-secondary, #888);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 50px;
+  transition: all 0.2s var(--tf-ease);
+  border: 1px solid transparent;
+}
+.tf-see-all:hover {
+  color: var(--accent-color);
+  border-color: color-mix(in srgb,var(--accent-color) 25%,transparent);
+  gap: 10px;
 }
 
-.track-card:hover .card-image img {
-    transform: scale(1.06);
+
+/* ── HORIZONTAL RAIL ──────────────────────── */
+.tf-rail-wrap {
+  position: relative;
+}
+.tf-rail {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+.tf-rail::-webkit-scrollbar { display: none; }
+.tf-rail .tf-card { scroll-snap-align: start; }
+
+/* Rail arrow buttons */
+.tf-rail-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-60%); /* offset from card meta below art */
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--bg-secondary, #222);
+  border: 1px solid var(--border-color, #333);
+  color: var(--text-primary, #fff);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  transition: all 0.22s var(--tf-ease);
+  z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 13px;
+}
+.tf-rail-wrap:hover .tf-rail-btn { opacity: 1; pointer-events: all; }
+.tf-rail-prev { left: -18px; }
+.tf-rail-next { right: -18px; }
+.tf-rail-btn:hover {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #000;
+  transform: translateY(-60%) scale(1.1);
+  box-shadow: var(--tf-glow);
 }
 
-.play-button {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    background: var(--accent-color);
-    color: #000;
-    border: none;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transform: scale(0.7) translateY(15px);
-    transition: all 0.25s ease;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+
+/* ── CARDS ─────────────────────────────────── */
+.tf-card {
+  flex: 0 0 172px;
+  background: var(--bg-secondary, #1e1e1e);
+  border-radius: var(--tf-r-m);
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    transform 0.28s var(--tf-spring),
+    box-shadow 0.28s var(--tf-ease),
+    border-color 0.2s ease;
 }
 
-.track-card:hover .play-button,
-.playlist-card:hover .play-button {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+.tf-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.28);
+  border-color: color-mix(in srgb,var(--accent-color) 22%,transparent);
 }
 
-.card-title {
-    font-weight: 600;
-    font-size: 1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.tf-card-wide { flex: 0 0 200px; }
+
+/* Card art */
+.tf-card-art {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(var(--tf-r-m) - 1px) calc(var(--tf-r-m) - 1px) 0 0;
+}
+.tf-card-art img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.42s ease;
+}
+.tf-card:hover .tf-card-art img { transform: scale(1.07); }
+
+/* Scrim (overlay with play btn) */
+.tf-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.tf-card:hover .tf-card-scrim { opacity: 1; }
+
+/* Play button on card */
+.tf-card-play {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  color: #000;
+  border: none;
+  font-size: 17px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transform: scale(0.65) translateY(14px);
+  transition: transform 0.28s var(--tf-spring), box-shadow 0.22s ease;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+}
+.tf-card:hover .tf-card-play {
+  transform: scale(1) translateY(0);
+}
+.tf-card-play:hover {
+  transform: scale(1.12) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4), var(--tf-glow);
+}
+.tf-card-play i { margin-left: 2px; }
+
+/* Badges on card art */
+.tf-genre-chip,
+.tf-new-badge {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 50px;
+}
+.tf-genre-chip {
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(255,255,255,0.9);
+}
+.tf-new-badge {
+  background: var(--accent-color);
+  color: #000;
 }
 
-.card-subtitle {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* Card text */
+.tf-card-meta { padding: 12px 14px 14px; }
+.tf-card-title {
+  font-weight: 600;
+  font-size: 0.91rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.tf-card-sub {
+  font-size: 0.79rem;
+  color: var(--text-secondary, #888);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Local Music */
-.local-section {
-    border-top: 1px solid var(--border-color);
-    padding-top: 32px;
+
+/* ── TOP CHARTS ────────────────────────────── */
+.tf-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
 }
 
-.add-local-btn {
-    background: var(--bg-tertiary);
-    border: none;
-    padding: 10px 18px;
-    border-radius: 50px;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+.tf-chart-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  background: var(--bg-secondary, #1e1e1e);
+  border-radius: var(--tf-r-s);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s var(--tf-ease);
+  flex: none; /* override tf-card flex-shrink */
+}
+.tf-chart-row:hover {
+  background: var(--bg-tertiary, #262626);
+  border-color: color-mix(in srgb,var(--accent-color) 18%,transparent);
+  transform: translateX(3px);
+  box-shadow: none;
 }
 
-.drop-zone {
-    background: var(--bg-secondary);
-    border: 2px dashed var(--border-color);
-    border-radius: 24px;
-    padding: 50px 20px;
-    text-align: center;
-    margin-bottom: 24px;
-    cursor: pointer;
+.tf-rank {
+  font-family: var(--tf-font-d);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-secondary, #666);
+  min-width: 30px;
+  text-align: center;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  flex-shrink: 0;
+}
+.tf-rank-hot { font-size: 1.4rem; }
+
+.tf-chart-art {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
-.drop-zone.drag-over {
-    background: var(--bg-tertiary);
-    border-color: var(--accent-color);
-    transform: scale(0.97);
+.tf-chart-info { flex: 1; min-width: 0; }
+.tf-chart-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tf-chart-artist {
+  font-size: 0.78rem;
+  color: var(--text-secondary, #888);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.drop-zone i {
-    font-size: 52px;
-    margin-bottom: 14px;
-    color: var(--text-secondary);
+.tf-chart-plays {
+  font-size: 0.76rem;
+  color: var(--text-secondary, #888);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tf-chart-plays i { color: var(--accent-color); font-size: 0.72rem; }
+
+.tf-chart-playbtn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--bg-tertiary, #2a2a2a);
+  border: 1px solid var(--border-color, #333);
+  color: var(--accent-color);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  opacity: 0;
+  transition: all 0.18s var(--tf-ease);
+  flex-shrink: 0;
+}
+.tf-chart-row:hover .tf-chart-playbtn { opacity: 1; }
+.tf-chart-playbtn:hover {
+  background: var(--accent-color);
+  color: #000;
+  transform: scale(1.12);
+  border-color: var(--accent-color);
 }
 
-.local-track-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+
+/* ── LOCAL MUSIC ────────────────────────────── */
+.tf-local {
+  border-top: 1px solid var(--border-color, #282828);
+  padding-top: 40px;
 }
 
+.tf-dropzone {
+  border: 2px dashed var(--border-color, #333);
+  border-radius: var(--tf-r-l);
+  padding: 56px 24px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-secondary, #1a1a1a);
+  transition: border-color 0.22s ease, transform 0.22s ease;
+  margin-bottom: 18px;
+}
+.tf-dropzone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 120%,
+    color-mix(in srgb,var(--accent-color) 6%,transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.tf-dropzone:hover,
+.tf-dropzone.drag-over {
+  border-color: var(--accent-color);
+}
+.tf-dropzone:hover::before,
+.tf-dropzone.drag-over::before { opacity: 1; }
+.tf-dropzone.drag-over { transform: scale(0.993); }
+
+.tf-dropzone-icon {
+  font-size: 3.2rem;
+  margin-bottom: 14px;
+  color: var(--text-secondary, #666);
+  transition: all 0.3s var(--tf-spring);
+  display: block;
+}
+.tf-dropzone:hover .tf-dropzone-icon,
+.tf-dropzone.drag-over .tf-dropzone-icon {
+  color: var(--accent-color);
+  transform: translateY(-6px) scale(1.1);
+}
+.tf-dropzone-title {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+.tf-dropzone-sub {
+  font-size: 0.86rem;
+  color: var(--text-secondary, #888);
+}
+.tf-browse {
+  color: var(--accent-color);
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.tf-local-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Re-use original class names so the original JS still works */
 .local-track-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    background: var(--bg-secondary);
-    border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--bg-secondary, #1e1e1e);
+  border-radius: var(--tf-r-s);
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
 }
-
 .local-track-item:hover {
-    background: var(--bg-tertiary);
+  background: var(--bg-tertiary, #262626);
+  border-color: var(--border-color, #333);
 }
-
 .local-track-cover {
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
-    background: var(--bg-tertiary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: var(--text-secondary);
+  width: 46px; height: 46px;
+  border-radius: 10px;
+  background: var(--bg-tertiary, #2a2a2a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  color: var(--text-secondary, #888);
+  flex-shrink: 0;
 }
-
-.local-track-info {
-    flex: 1;
-    min-width: 0;
-}
-
+.local-track-info { flex: 1; min-width: 0; }
 .local-track-title {
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  font-weight: 500;
+  font-size: 0.91rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 .local-track-artist {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+  font-size: 0.77rem;
+  color: var(--text-secondary, #888);
 }
-
 .local-track-play {
-    background: none;
-    border: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    cursor: pointer;
-    color: var(--accent-color);
+  background: none;
+  border: 1px solid var(--border-color, #333);
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--accent-color);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+.local-track-play:hover {
+  background: var(--accent-color);
+  color: #000;
+  border-color: var(--accent-color);
 }
 
-.empty-state-small {
-    text-align: center;
-    padding: 50px 20px;
-    background: var(--bg-secondary);
-    border-radius: 24px;
-    color: var(--text-secondary);
+
+/* ── EMPTY STATE ────────────────────────────── */
+.tf-empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  background: var(--bg-secondary, #1a1a1a);
+  border-radius: var(--tf-r-l);
+  border: 1px dashed var(--border-color, #333);
+}
+.tf-empty-icon {
+  font-size: 3.4rem;
+  color: var(--accent-color);
+  opacity: 0.3;
+  margin-bottom: 14px;
+}
+.tf-empty-state p {
+  color: var(--text-secondary, #888);
+  margin-bottom: 20px;
+  font-size: 0.95rem;
 }
 
-.empty-state-small i {
-    font-size: 52px;
-    margin-bottom: 16px;
-    color: var(--accent-color);
+
+/* ── SCROLL REVEAL ──────────────────────────── */
+.tf-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.tf-reveal.tf-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-/* ============== ENHANCED iPHONE & MOBILE RESPONSIVENESS ============== */
+/* Stagger cards in visible rail */
+.tf-card { opacity: 0; transform: translateY(14px); transition: opacity 0.38s ease, transform 0.38s ease; }
+.tf-visible .tf-card { opacity: 1; transform: translateY(0); }
+.tf-visible .tf-card:nth-child(1)  { transition-delay: 0.03s; }
+.tf-visible .tf-card:nth-child(2)  { transition-delay: 0.07s; }
+.tf-visible .tf-card:nth-child(3)  { transition-delay: 0.11s; }
+.tf-visible .tf-card:nth-child(4)  { transition-delay: 0.15s; }
+.tf-visible .tf-card:nth-child(5)  { transition-delay: 0.19s; }
+.tf-visible .tf-card:nth-child(6)  { transition-delay: 0.23s; }
+.tf-visible .tf-card:nth-child(7)  { transition-delay: 0.27s; }
+.tf-visible .tf-card:nth-child(8)  { transition-delay: 0.31s; }
+.tf-visible .tf-card:nth-child(9)  { transition-delay: 0.35s; }
+.tf-visible .tf-card:nth-child(10) { transition-delay: 0.38s; }
+
+.tf-chart-row { opacity: 0; transform: translateX(-10px); transition: opacity 0.35s ease, transform 0.35s ease; }
+.tf-visible .tf-chart-row { opacity: 1; transform: translateX(0); }
+.tf-visible .tf-chart-row:nth-child(1) { transition-delay: 0.05s; }
+.tf-visible .tf-chart-row:nth-child(2) { transition-delay: 0.10s; }
+.tf-visible .tf-chart-row:nth-child(3) { transition-delay: 0.15s; }
+.tf-visible .tf-chart-row:nth-child(4) { transition-delay: 0.20s; }
+.tf-visible .tf-chart-row:nth-child(5) { transition-delay: 0.25s; }
+
+
+/* ── RESPONSIVE ────────────────────────────── */
+
+/* Tablet */
+@media (max-width: 1080px) {
+  .tf-charts-grid { grid-template-columns: 1fr; }
+  .tf-charts-col:last-child { display: none; }
+}
+
+/* Mobile landscape + tablet portrait */
 @media (max-width: 768px) {
-    .home-container { 
-        padding: 16px 12px; 
-    }
-    
-    .hero {
-        flex-direction: column;
-        text-align: center;
-        padding: 48px 24px;
-        gap: 32px;
-        border-radius: 24px;
-        margin-bottom: 40px;
-    }
-    
-    .hero-content h1 {
-        font-size: 2.4rem;
-    }
-    
-    .hero-image { 
-        display: none; 
-    }
-    
-    .hero-buttons {
-        justify-content: center;
-        width: 100%;
-    }
-    
-    .btn-hero {
-        padding: 16px 24px;
-        font-size: 1.05rem;
-        width: 100%;
-        max-width: 280px;
-    }
+  .tf-home { padding: 12px 16px 110px; }
 
-    .card-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 16px;
-    }
-    
-    .horizontal-scroll {
-        gap: 16px;
-        padding-bottom: 20px;
-    }
-    
-    .horizontal-scroll .track-card {
-        flex: 0 0 155px;
-    }
-    
-    .play-button {
-        width: 42px;
-        height: 42px;
-        bottom: 10px;
-        right: 10px;
-    }
-    
-    .section-header h2 {
-        font-size: 1.4rem;
-    }
-    
-    .section {
-        margin-bottom: 44px;
-    }
+  .tf-hero { border-radius: 24px; margin-bottom: 48px; min-height: auto; }
+  .tf-hero-body { flex-direction: column; padding: 44px 26px 40px; gap: 36px; }
+  .tf-hero-visual { display: none; }
+  .tf-hero-h1 { font-size: 2.45rem; }
+  .tf-hero-p { font-size: 1rem; margin-bottom: 26px; }
+
+  .tf-hero-cta { width: 100%; }
+  .tf-btn-white,
+  .tf-btn-glass:not(.tf-btn-icon) { flex: 1; min-width: 0; text-align: center; justify-content: center; }
+
+  .tf-hero-stats { gap: 18px; }
+  .tf-hero-stat-n { font-size: 1.2rem; }
+
+  .tf-section { margin-bottom: 46px; }
+  .tf-sec-title { font-size: 1.38rem; }
+
+  /* Always reveal play btn on mobile (no hover) */
+  .tf-card-scrim { opacity: 1; background: rgba(0,0,0,0.22); }
+  .tf-card-play  { transform: scale(0.85) translateY(0) !important; width: 44px; height: 44px; font-size: 15px; }
+
+  .tf-chart-plays { display: none; }
+  .tf-chart-playbtn { opacity: 1; }
+
+  /* Arrow buttons hidden on touch */
+  .tf-rail-btn { display: none; }
+
+  /* Rail cards slightly narrower */
+  .tf-card      { flex: 0 0 152px; }
+  .tf-card-wide { flex: 0 0 170px; }
 }
 
+/* iPhone */
 @media (max-width: 480px) {
-    .hero {
-        padding: 40px 20px;
-    }
-    
-    .hero-content h1 {
-        font-size: 2.2rem;
-    }
-    
-    .section-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-    
-    .see-all {
-        font-size: 0.95rem;
-    }
-    
-    .drop-zone {
-        padding: 40px 20px;
-    }
+  .tf-home {
+    padding: 10px 12px 100px;
+    padding-bottom: calc(95px + env(safe-area-inset-bottom, 0px));
+  }
+  .tf-hero-body { padding: 36px 20px 32px; }
+  .tf-hero-h1   { font-size: 2.1rem; }
+
+  .tf-pill { font-size: 0.76rem; padding: 6px 13px; }
+
+  .tf-sec-head { flex-wrap: nowrap; align-items: center; }
+  .tf-sec-title { font-size: 1.22rem; }
+  .tf-eyebrow   { font-size: 0.68rem; }
+
+  .tf-hero-stats { flex-wrap: wrap; gap: 14px 20px; }
+
+  .tf-card      { flex: 0 0 144px; }
+  .tf-card-wide { flex: 0 0 158px; }
+
+  .tf-chart-row { padding: 9px 11px; gap: 10px; }
+  .tf-rank      { font-size: 1.1rem; min-width: 24px; }
+  .tf-chart-art { width: 42px; height: 42px; border-radius: 8px; }
+}
+
+/* Large screens */
+@media (min-width: 1400px) {
+  .tf-card      { flex: 0 0 192px; }
+  .tf-card-wide { flex: 0 0 216px; }
 }
 </style>
 
 <script>
-// Your original script (unchanged)
+/* ─── Local tracks registry (original) ─── */
 const localTracks = [];
 window.localTracks = localTracks;
 
 document.addEventListener('DOMContentLoaded', () => {
-    const fileInput = document.getElementById('localFileInput');
-    const dropZone = document.getElementById('dropZone');
-    const addBtn = document.getElementById('addLocalFilesBtn');
-    const trackListDiv = document.getElementById('localTrackList');
-    const browseLink = document.querySelector('.browse-link');
 
-    function escapeHtml(str) {
-        return str ? str.replace(/[&<>"']/g, m => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        })[m]) : '';
-    }
+  /* ════ Local Music (original logic, new element IDs preserved) ════ */
+  const fileInput   = document.getElementById('localFileInput');
+  const dropZone    = document.getElementById('dropZone');
+  const addBtn      = document.getElementById('addLocalFilesBtn');
+  const trackListEl = document.getElementById('localTrackList');
+  const browseLink  = document.querySelector('.browse-link');
 
-    function handleFiles(files) {
-        const audioFiles = Array.from(files).filter(f => f.type.startsWith('audio/'));
-        
-        audioFiles.forEach(file => {
-            const blobUrl = URL.createObjectURL(file);
-            const trackId = 'local_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
 
-            localTracks.push({
-                id: trackId,
-                name: file.name.replace(/\.[^/.]+$/, ""),
-                artist: "Local File",
-                blobUrl: blobUrl,
-                duration: 0,
-                file: file
-            });
-        });
-
-        renderLocalTracks();
-    }
-
-    function renderLocalTracks() {
-        trackListDiv.innerHTML = localTracks.map(track => `
-            <div class="local-track-item" data-id="${track.id}">
-                <div class="local-track-cover"><i class="fas fa-file-audio"></i></div>
-                <div class="local-track-info">
-                    <div class="local-track-title">${escapeHtml(track.name)}</div>
-                    <div class="local-track-artist">${escapeHtml(track.artist)}</div>
-                </div>
-                <button class="local-track-play" data-id="${track.id}">
-                    <i class="fas fa-play"></i>
-                </button>
-            </div>
-        `).join('');
-
-        document.querySelectorAll('.local-track-play').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const id = btn.dataset.id;
-                const track = localTracks.find(t => t.id === id);
-                if (track && window.player) {
-                    window.player.playLocalTrack(track);
-                }
-            });
-        });
-    }
-
-    addBtn.addEventListener('click', () => fileInput.click());
-    dropZone.addEventListener('click', () => fileInput.click());
-    
-    if (browseLink) {
-        browseLink.addEventListener('click', (e) => {
-            e.stopPropagation();
-            fileInput.click();
-        });
-    }
-
-    dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('drag-over');
+  function handleFiles(files) {
+    const audioFiles = Array.from(files).filter(f => f.type.startsWith('audio/'));
+    audioFiles.forEach(file => {
+      const blobUrl  = URL.createObjectURL(file);
+      const trackId  = 'local_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+      localTracks.push({ id: trackId, name: file.name.replace(/\.[^/.]+$/, ''), artist: 'Local File', blobUrl, duration: 0, file });
     });
+    renderLocalTracks();
+  }
 
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  function renderLocalTracks() {
+    trackListEl.innerHTML = localTracks.map(track => `
+      <div class="local-track-item" data-id="${track.id}">
+        <div class="local-track-cover"><i class="fas fa-file-audio"></i></div>
+        <div class="local-track-info">
+          <div class="local-track-title">${escapeHtml(track.name)}</div>
+          <div class="local-track-artist">${escapeHtml(track.artist)}</div>
+        </div>
+        <button class="local-track-play" data-id="${track.id}"><i class="fas fa-play"></i></button>
+      </div>
+    `).join('');
 
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('drag-over');
-        handleFiles(e.dataTransfer.files);
+    document.querySelectorAll('.local-track-play').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const track = localTracks.find(t => t.id === btn.dataset.id);
+        if (track && window.player) window.player.playLocalTrack(track);
+      });
     });
+  }
 
-    fileInput.addEventListener('change', (e) => {
-        handleFiles(e.target.files);
-        fileInput.value = '';
-    });
+  addBtn.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('click', () => fileInput.click());
+  if (browseLink) browseLink.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
 
-    document.getElementById('localMusicLink')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        document.getElementById('local-music').scrollIntoView({ behavior: 'smooth' });
-    });
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  });
 
-    document.querySelectorAll('.play-button').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const trackId = btn.dataset.trackId || btn.dataset.playlistId;
-            if (trackId && window.player) {
-                if (btn.dataset.playlistId) {
-                    window.player.playPlaylist(trackId);
-                } else {
-                    window.player.playTrack(parseInt(trackId));
-                }
-            }
-        });
-    });
+  fileInput.addEventListener('change', e => { handleFiles(e.target.files); fileInput.value = ''; });
 
-    document.querySelectorAll('.track-card[data-track-id]').forEach(card => {
-        card.addEventListener('click', (e) => {
-            if (e.target.closest('.play-button')) return;
-            const id = card.dataset.trackId;
-            if (id) window.location.href = `/track/${id}`;
-        });
-    });
+  /* Local music scroll anchor (original) */
+  document.getElementById('localMusicLink')?.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('local-music')?.scrollIntoView({ behavior: 'smooth' });
+  });
 
-    document.querySelectorAll('.playlist-card').forEach(card => {
-        card.addEventListener('click', (e) => {
-            if (e.target.closest('.play-button')) return;
-            const id = card.dataset.playlistId;
-            if (id) window.location.href = `/playlist/${id}`;
-        });
+
+  /* ════ Play button events (original selectors kept) ════ */
+  document.querySelectorAll('.play-button').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const trackId    = btn.dataset.trackId;
+      const playlistId = btn.dataset.playlistId;
+      if (!window.player) return;
+      if (playlistId) window.player.playPlaylist(playlistId);
+      else if (trackId) window.player.playTrack(parseInt(trackId));
     });
+  });
+
+  /* Track card click → detail page */
+  document.querySelectorAll('.track-card[data-track-id]').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.play-button, .tf-card-play, .tf-chart-playbtn')) return;
+      const id = card.dataset.trackId;
+      if (id) window.location.href = `/track/${id}`;
+    });
+  });
+
+  /* Playlist card click */
+  document.querySelectorAll('.playlist-card').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.play-button, .tf-card-play')) return;
+      const id = card.dataset.playlistId;
+      if (id) window.location.href = `/playlist/${id}`;
+    });
+  });
+
+
+  /* ════ Horizontal rail arrow buttons ════ */
+  document.querySelectorAll('.tf-rail-prev, .tf-rail-next').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const railId = btn.dataset.rail;
+      const rail   = document.getElementById('rail-' + railId);
+      if (!rail) return;
+      const cardW  = rail.querySelector('.tf-card')?.offsetWidth || 172;
+      const step   = (cardW + 16) * 3;
+      rail.scrollBy({ left: btn.classList.contains('tf-rail-next') ? step : -step, behavior: 'smooth' });
+    });
+  });
+
+
+  /* ════ Scroll reveal (Intersection Observer) ════ */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('tf-visible');
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.tf-reveal').forEach(el => revealObs.observe(el));
+
 });
 </script>
 {% endblock %}

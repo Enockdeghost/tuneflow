@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Social Feed - TuneFlow{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+    <h1>Social Feed</h1>
+
+    <!-- New followers -->
+    {% if recent_followers %}
+    <div class="feed-section">
+        <h2>New Followers</h2>
+        <div class="followers-list">
+            {% for follower in recent_followers %}
+            <div class="follower-card">
+                <img src="{{ follower.avatar or url_for('static', filename='img/default-avatar.png') }}" class="avatar-sm">
+                <a href="{{ url_for('frontend.user_profile', username=follower.username) }}">{{ follower.username }}</a>
+                <span class="text-muted">started following you</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Uploads from followed users -->
+    {% if feed_uploads %}
+    <div class="feed-section">
+        <h2>Recent Uploads</h2>
+        <div class="track-list">
+            {% for track in feed_uploads %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Likes from followed users -->
+    {% if feed_likes %}
+    <div class="feed-section">
+        <h2>Liked by your network</h2>
+        <div class="track-list">
+            {% for track in feed_likes %}
+            <div class="track-item" data-track-id="{{ track.id }}">
+                <img class="track-cover" src="{{ track.cover_url or url_for('static', filename='img/default-cover.png') }}">
+                <div class="track-info">
+                    <div class="track-title">{{ track.title }}</div>
+                    <div class="track-artist">{{ track.artist or 'Unknown Artist' }}</div>
+                </div>
+                <div class="track-duration">{{ (track.duration // 60) }}:{{ '%02d' % (track.duration % 60) }}</div>
+                <button class="track-play-btn" data-track-id="{{ track.id }}"><i class="fas fa-play"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not feed_uploads and not feed_likes and not recent_followers %}
+    <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <p>Follow more users to see their activity here</p>
+        <a href="{{ url_for('frontend.artists') }}" class="btn-primary">Discover Artists</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.feed-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.feed-section {
+    margin-bottom: 40px;
+}
+.feed-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+}
+.followers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.follower-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+}
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.track-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.track-cover {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.track-info {
+    flex: 1;
+}
+.track-title {
+    font-weight: 500;
+}
+.track-artist {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+.track-duration {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+.track-play-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--accent-color);
+}
+</style>
+
+<script>
+document.querySelectorAll('.track-play-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const trackId = btn.getAttribute('data-track-id');
+        if (window.player) window.player.playTrack(parseInt(trackId));
+    });
+});
+document.querySelectorAll('.track-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        if (e.target.closest('.track-play-btn')) return;
+        const trackId = item.getAttribute('data-track-id');
+        if (trackId) window.location.href = `/track/${trackId}`;
+    });
+});
+</script>
+{% endblock %}

@@ -12,8 +12,8 @@ class Config:
     JWT_TOKEN_LOCATION = ['cookies']
     JWT_COOKIE_SECURE = True
     JWT_COOKIE_CSRF_PROTECT = True
-    JWT_ACCESS_TOKEN_EXPIRES = 3600
     JWT_REFRESH_TOKEN_EXPIRES = 86400 * 30
+    JWT_ACCESS_TOKEN_EXPIRES = 86400 * 7
 
     REDIS_URL = os.environ.get('REDIS_URL') or 'redis://localhost:6379/0'
 

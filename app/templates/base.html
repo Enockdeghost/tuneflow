@@ -2,14 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
     <title>{% block title %}TuneFlow{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    {% block extra_css %}{% endblock %}
     <style>
-        /* ===== THEME VARIABLES ===== */
         :root {
             --accent-color: #ff4d00;
             --accent-hover: #ff6a2e;
@@ -47,7 +44,6 @@
             height: 100vh;
             overflow: hidden;
         }
-        /* Sidebar (unchanged – keep as is) */
         .sidebar {
             width: 280px;
             background: var(--bg-secondary);
@@ -139,7 +135,6 @@
             flex-direction: column;
             gap: 8px;
         }
-        /* Main content */
         .main-content {
             flex: 1;
             display: flex;
@@ -193,7 +188,6 @@
             padding: 20px 24px;
             overflow-y: auto;
         }
-        /* Mini‑player (bottom-left) – smaller */
         .mini-player {
             position: fixed;
             bottom: 16px;
@@ -246,7 +240,6 @@
             cursor: pointer;
             color: var(--accent-color);
         }
-        /* ===== COMPACT & ELEGANT PLAYER BAR ===== */
         .player-bar {
             position: fixed;
             bottom: 0;
@@ -433,9 +426,223 @@
             border-radius: 16px;
             background: rgba(255,255,255,0.1);
         }
-        /* Queue & EQ panels (simplified – keep as before) */
-        .queue-panel, .eq-panel { /* styles unchanged, not repeated here */ }
-        /* Mobile responsiveness */
+        .queue-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+        }
+        .queue-panel.open { right: 0; }
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .queue-header h3 { margin: 0; }
+        #closeQueueBtn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .queue-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .queue-item:hover { background: var(--bg-tertiary); }
+        .queue-item.active { background: color-mix(in srgb, var(--accent-color) 20%, transparent); }
+        .queue-cover img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .queue-info {
+            flex: 1;
+        }
+        .queue-title {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .queue-artist {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        .queue-play-btn, .queue-remove-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+        .queue-play-btn:hover { color: var(--accent-color); background: var(--bg-tertiary); }
+        .queue-remove-btn:hover { color: #ef4444; background: var(--bg-tertiary); }
+        .queue-empty {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        .eq-panel {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 320px;
+            max-width: calc(100vw - 40px);
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 250;
+            display: none;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        .eq-panel.open { display: flex; }
+        .eq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        #closeEqBtn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .eq-toggle {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .eq-bands {
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .eq-band {
+            margin-bottom: 12px;
+        }
+        .eq-band label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+        .eq-band input {
+            width: 100%;
+            margin-top: 4px;
+            -webkit-appearance: none;
+            background: #444;
+            height: 4px;
+            border-radius: 2px;
+        }
+        .eq-band input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .eq-presets {
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+        .eq-preset {
+            background: var(--bg-tertiary);
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+        .eq-preset:hover {
+            background: var(--accent-color);
+            color: #000;
+        }
+        .full-player-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .full-player-overlay.show { display: flex; }
+        .full-player-cover {
+            width: 280px;
+            height: 280px;
+            border-radius: 24px;
+            object-fit: cover;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .full-player-controls {
+            display: flex;
+            gap: 30px;
+            margin: 20px 0;
+        }
+        .full-player-controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            border-top: 1px solid var(--border-color);
+            z-index: 250;
+            padding: 10px 0;
+        }
+        .mobile-nav a {
+            flex: 1;
+            text-align: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.7rem;
+        }
+        .mobile-nav a i { display: block; font-size: 1.4rem; margin-bottom: 4px; }
         @media (max-width: 1024px) {
             .sidebar {
                 position: fixed;
@@ -443,12 +650,23 @@
                 top: 0;
                 transform: translateX(-100%);
             }
-            .sidebar.open { transform: translateX(0); }
-            .menu-toggle { display: block; }
-            .main-content { margin-left: 0; }
-            .player-bar { left: 0; }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .player-bar {
+                left: 0;
+            }
         }
         @media (max-width: 768px) {
+            .mobile-nav {
+                display: flex;
+            }
             .player-bar {
                 flex-wrap: wrap;
                 height: auto;
@@ -467,7 +685,7 @@
                 height: 36px;
             }
             .player-meta {
-                display: none; /* hide text on very small screens */
+                display: none;
             }
             .player-favorite {
                 margin-left: auto;
@@ -510,6 +728,12 @@
                 right: 10px;
                 width: auto;
             }
+            .eq-panel {
+                bottom: 80px;
+                right: 10px;
+                left: 10px;
+                width: auto;
+            }
         }
         @media (max-width: 480px) {
             .player-left .player-meta {
@@ -524,13 +748,18 @@
 </head>
 <body>
 <div class="app-container">
-    <!-- Sidebar (same as before) -->
     <aside class="sidebar" id="sidebar">
         <div class="logo"><i class="fas fa-music"></i> TuneFlow <i class="fas fa-waveform"></i></div>
         <nav>
             <a href="{{ url_for('frontend.index') }}" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="{{ url_for('frontend.feed') }}" class="nav-link"><i class="fas fa-rss"></i> Feed</a>
+            <a href="{{ url_for('frontend.charts') }}" class="nav-link"><i class="fas fa-chart-line"></i> Charts</a>
+            <a href="{{ url_for('frontend.discover') }}" class="nav-link"><i class="fas fa-compass"></i> Discover</a>
             <a href="{{ url_for('frontend.trending') }}" class="nav-link"><i class="fas fa-chart-line"></i> Trending</a>
             <a href="{{ url_for('frontend.search') }}" class="nav-link"><i class="fas fa-search"></i> Search</a>
+            <a href="{{ url_for('frontend.advanced_search') }}" class="nav-link"><i class="fas fa-filter"></i> Advanced</a>
+            <a href="{{ url_for('frontend.stats') }}" class="nav-link"><i class="fas fa-chart-pie"></i> Stats</a>
+            <a href="{{ url_for('frontend.leaderboard') }}" class="nav-link"><i class="fas fa-trophy"></i> Leaderboard</a>
             <a href="{{ url_for('frontend.artists') }}" class="nav-link"><i class="fas fa-user"></i> Artists</a>
             <a href="{{ url_for('frontend.genres') }}" class="nav-link"><i class="fas fa-tag"></i> Genres</a>
             <a href="{{ url_for('frontend.library') }}" class="nav-link"><i class="fas fa-book"></i> Library</a>
@@ -591,7 +820,6 @@
         </div>
     </main>
 
-    <!-- Mini‑player -->
     <div id="miniPlayer" class="mini-player">
         <img id="miniCover" class="mini-cover" src="{{ url_for('static', filename='img/default-cover.png') }}">
         <div class="mini-info">
@@ -601,7 +829,6 @@
         <button id="miniPlayPause" class="mini-play-btn"><i class="fas fa-play"></i></button>
     </div>
 
-    <!-- Compact Player Bar -->
     <div class="player-bar" id="playerBar">
         <div class="player-left">
             <div class="player-info" id="playerInfo">
@@ -644,7 +871,6 @@
     </div>
 </div>
 
-<!-- Queue Panel -->
 <div id="queuePanel" class="queue-panel">
     <div class="queue-header">
         <h3>Queue</h3>
@@ -653,7 +879,6 @@
     <div class="queue-list"></div>
 </div>
 
-<!-- Equalizer Panel -->
 <div id="eqPanel" class="eq-panel">
     <div class="eq-header">
         <h3>Equalizer</h3>
@@ -675,7 +900,6 @@
     </div>
 </div>
 
-<!-- Full-screen overlay -->
 <div class="full-player-overlay" id="fullPlayer">
     <button id="closeFullPlayer" style="position:absolute; top:20px; right:20px; background:none; border:none; color:white; font-size:2rem; cursor:pointer;">&times;</button>
     <img id="fullPlayerCover" src="" class="full-player-cover">
@@ -688,19 +912,17 @@
     </div>
 </div>
 
-<!-- Mobile bottom nav -->
 <div class="mobile-nav">
     <a href="{{ url_for('frontend.index') }}"><i class="fas fa-home"></i><span>Home</span></a>
-    <a href="{{ url_for('frontend.trending') }}"><i class="fas fa-chart-line"></i><span>Trending</span></a>
+    <a href="{{ url_for('frontend.discover') }}"><i class="fas fa-compass"></i><span>Discover</span></a>
     <a href="{{ url_for('frontend.search') }}"><i class="fas fa-search"></i><span>Search</span></a>
     <a href="{{ url_for('frontend.library') }}"><i class="fas fa-book"></i><span>Library</span></a>
-    <a href="{{ url_for('frontend.community') }}"><i class="fas fa-users"></i><span>Community</span></a>
+    <a href="{{ url_for('frontend.profile') }}"><i class="fas fa-user"></i><span>Profile</span></a>
 </div>
 
 <script src="{{ url_for('static', filename='js/player.js') }}"></script>
 <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 <script>
-    // Hamburger menu toggle
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
     if (menuToggle && sidebar) {
@@ -715,31 +937,24 @@
         });
     }
 
-    // Full‑screen overlay
     const playerInfo = document.getElementById('playerInfo');
     const fullPlayer = document.getElementById('fullPlayer');
     const closeFullPlayer = document.getElementById('closeFullPlayer');
     if (playerInfo) playerInfo.addEventListener('click', () => fullPlayer.classList.add('show'));
     if (closeFullPlayer) closeFullPlayer.addEventListener('click', () => fullPlayer.classList.remove('show'));
 
-    // Mini‑player sync
     function syncMiniPlayer() {
         const title = document.getElementById('playerTitle').innerText;
         const artist = document.getElementById('playerArtist').innerText;
         const cover = document.getElementById('playerCover').src;
         const isPlaying = document.getElementById('playerPlayPause').querySelector('i').classList.contains('fa-pause');
         const miniDiv = document.getElementById('miniPlayer');
-        const miniTitle = document.getElementById('miniTitle');
-        const miniArtist = document.getElementById('miniArtist');
-        const miniCover = document.getElementById('miniCover');
-        const miniPlayBtn = document.getElementById('miniPlayPause');
-
         if (title !== 'Nothing playing') {
             miniDiv.classList.add('visible');
-            miniTitle.innerText = title;
-            miniArtist.innerText = artist;
-            miniCover.src = cover;
-            miniPlayBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+            document.getElementById('miniTitle').innerText = title;
+            document.getElementById('miniArtist').innerText = artist;
+            document.getElementById('miniCover').src = cover;
+            document.getElementById('miniPlayPause').innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
         } else {
             miniDiv.classList.remove('visible');
         }
